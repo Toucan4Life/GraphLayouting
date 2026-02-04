@@ -49,6 +49,10 @@
     </div>
     <div v-if='!loading' class='layout-box'>
       <a href="#" @click.prevent='toggleLayoutRun' class='btn'>{{ isRunning ? 'Stop layout' : 'Start layout' }}</a>
+      <a href="#" @click.prevent='togglePhysicsRun' class='btn'>{{ isPhysicsRunning ? 'Stop physics' : 'Start physics'
+      }}</a>
+      <a href="#" @click.prevent='writeGraph' class='btn'>{{ 'Write graph' }}</a>
+      <a href="#" @click.prevent='toggleLink' class='btn'>{{ 'Toggle Link' }}</a>
     </div>
   </div>
 </template>
@@ -94,6 +98,7 @@ export default defineComponent({
     const graphs = getAvailableGraphs() as string[];
     return {
       isRunning: false as boolean,
+      isPhysicsRunning: false as boolean,
       fixedViewBox: false as boolean,
       selectedGraph: appState.get('graph') as string,
       settingsOpen: window.innerWidth > 500,
@@ -116,18 +121,28 @@ export default defineComponent({
       this.isRunning = !this.isRunning;
       if (this.scene) this.scene.runLayout(this.isRunning);
     },
+    togglePhysicsRun() {
+      this.isPhysicsRunning = !this.isPhysicsRunning;
+      if (this.scene) this.scene.runPhysics(this.isPhysicsRunning);
+    }, writeGraph() {
 
+      if (this.scene) this.scene.writeGraph();
+    }, toggleLink() {
+
+      if (this.scene) this.scene.toggleLink();
+    },
     async loadNewGraph(newGraph: string) {
       this.loading = true;
       this.stats = null;
       this.isRunning = false;
-
+      this.isPhysicsRunning = false;
       const g = await loadGraph(newGraph);
       bus.fire('load-graph', g, (this as any).selectedLayout);
       this.loading = false;
     },
     onGraphLoaded() {
       this.isRunning = false;
+      this.isPhysicsRunning = false;
     }
   },
   watch: {
